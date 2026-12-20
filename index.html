@@ -112,4 +112,20 @@ footer a{text-decoration:underline;text-underline-offset:4px;padding-block:10px}
 const v=[["Mhw4cmLCp5c","El Honor 400 Lite me hizo dudar de los gama alta"],["nzWBiW1vd3E","No necesitas tanta IA (usa estas 3)"],["92J0nVSqfOs","Xiaomi 18 Fold vs iPhone Duo"],["5LQbyb0N13E","Meta VR Glasses y Muse Charm: ¿El futuro sin smartphone?"],["Z6OPO-V9jPo","Tutorial fácil: cómo hacer videos de gatos virales con inteligencia artificial"]];
 document.getElementById('v').innerHTML=v.map(([i,t])=>`<li><a href="https://www.youtube.com/watch?v=${i}" target="_blank" rel="noopener"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="26" fill="#17443c"/><path d="M20 15v22l18-11z" fill="#fff"/></svg><span>${t}</span></a></li>`).join('');
 }</script>
+<script>{
+// En el teléfono, los enlaces de YouTube abren la app; si no está instalada, abren la web.
+const ua=navigator.userAgent,android=/Android/i.test(ua),ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+let espera;
+const cancelar=()=>clearTimeout(espera);
+addEventListener('pagehide',cancelar);addEventListener('blur',cancelar);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelar()});
+if(android||ios)document.addEventListener('click',e=>{
+const a=e.target.closest('a[href^="https://www.youtube.com/"]');
+if(!a)return;
+e.preventDefault();cancelar();
+const web=a.href,ruta=web.slice(8);
+espera=setTimeout(()=>{location.href=web},2500);
+location.href=android?`intent://${ruta}#Intent;scheme=https;package=com.google.android.youtube;S.browser_fallback_url=${encodeURIComponent(web)};end`:`youtube://${ruta}`;
+});
+}</script>
 </body></html>
